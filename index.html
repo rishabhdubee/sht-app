@@ -4,30 +4,68 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TuitionSetu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1B2430; --paper:#F6F3EC; --slate:#5B6B79; --line:#DFE0DA;
-    --blue:#2C5F6F; --blue-deep:#1E4450; --gold:#C98A3A;
-    --whatsapp:#25D366; --card:#FFFFFF; --radius:14px; --red:#B33636;
+    --ink:#1B2430; --paper:#F5F1E7; --slate:#5B6B79; --line:#E4E0D2;
+    --blue:#2C5F6F; --blue-deep:#173842; --gold:#C9973F; --gold-light:#E7C685; --gold-deep:#9C7328;
+    --whatsapp:#25D366; --card:#FFFFFF; --radius:16px; --red:#B33636;
   }
   *{box-sizing:border-box;}
-  body{margin:0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; background:var(--paper); color:var(--ink);}
-  header.top{background:linear-gradient(135deg, var(--blue-deep), var(--blue)); color:#fff; padding:26px 20px 30px; text-align:center; position:relative; overflow:hidden;}
-  header.top::after{content:""; position:absolute; inset:0; background:radial-gradient(circle at 80% 0%, rgba(201,138,58,0.25), transparent 55%);}
-  header.top h1{margin:0 0 4px; font-size:24px; font-family:Georgia, serif; position:relative;}
-  header.top p{margin:0 0 8px; opacity:0.85; font-size:13px; position:relative;}
-  .teacher-link{position:relative; display:inline-block; font-size:12px; color:#fff; background:rgba(255,255,255,0.15); padding:6px 14px; border-radius:20px; text-decoration:none; font-weight:600;}
-  main{max-width:640px; margin:0 auto; padding:22px 16px 60px;}
-  .card{background:var(--card); border-radius:var(--radius); padding:18px 20px; box-shadow:0 4px 16px rgba(20,30,40,0.06); border:1px solid var(--line); margin-bottom:18px;}
+  body{margin:0; font-family:'Inter', 'Segoe UI', Helvetica, Arial, sans-serif; background:
+    radial-gradient(circle at 15% 0%, #FAF7EE 0%, var(--paper) 45%);
+    color:var(--ink);
+  }
+  .display{font-family:'Playfair Display', Georgia, serif;}
+  header.top{
+    background:linear-gradient(135deg, var(--blue-deep) 0%, var(--blue) 60%, #235A67 100%);
+    color:#fff; padding:32px 20px 38px; text-align:center; position:relative; overflow:hidden;
+    box-shadow:0 6px 30px rgba(23,56,66,0.35);
+  }
+  header.top::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 78% -10%, rgba(231,198,133,0.35), transparent 55%);
+  }
+  header.top::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:linear-gradient(90deg, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent);
+  }
+  header.top h1{margin:0 0 6px; font-size:28px; letter-spacing:0.3px; position:relative; font-weight:700;
+    background:linear-gradient(90deg, #fff, var(--gold-light), #fff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  header.top p{margin:0 0 10px; opacity:0.88; font-size:13px; position:relative; letter-spacing:0.2px;}
+  .teacher-link{
+    position:relative; display:inline-block; font-size:12px; color:#fff;
+    background:rgba(255,255,255,0.12); border:1px solid rgba(231,198,133,0.5);
+    padding:7px 16px; border-radius:20px; text-decoration:none; font-weight:600;
+    transition:background .2s;
+  }
+  .teacher-link:hover{background:rgba(231,198,133,0.22);}
+  main{max-width:640px; margin:0 auto; padding:26px 16px 60px;}
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:20px 22px;
+    box-shadow:0 6px 24px rgba(23,56,66,0.08); border:1px solid var(--line); margin-bottom:20px;
+    transition:box-shadow .25s, transform .25s;
+  }
+  .card:hover{box-shadow:0 10px 32px rgba(23,56,66,0.12);}
   .field{display:flex; flex-direction:column; gap:5px; margin-bottom:12px;}
   .field.full{grid-column:1/-1;}
-  label{font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--slate); font-weight:600;}
-  input, select{padding:10px 11px; border-radius:9px; border:1px solid var(--line); background:#FAFAF7; font-size:14px; color:var(--ink); width:100%;}
-  input:focus, select:focus{outline:2px solid var(--blue); outline-offset:1px;}
+  label{font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--slate); font-weight:600;}
+  input, select{padding:11px 12px; border-radius:9px; border:1px solid var(--line); background:#FBFAF5; font-size:14px; color:var(--ink); width:100%; transition:border-color .2s, box-shadow .2s;}
+  input:focus, select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,151,63,0.15);}
   .filter-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-  .btn{width:100%; padding:13px; border:none; border-radius:9px; background:var(--blue-deep); color:#fff; font-size:15px; font-weight:700; cursor:pointer; margin-top:6px;}
-  .btn.gold{background:var(--gold);}
-  .btn.ghost{background:transparent; color:var(--red); border:1px solid var(--red); font-weight:600;}
+  .btn{
+    width:100%; padding:13px; border:none; border-radius:10px;
+    background:linear-gradient(135deg, var(--blue-deep), var(--blue));
+    color:#fff; font-size:15px; font-weight:700; cursor:pointer; margin-top:6px;
+    box-shadow:0 4px 14px rgba(23,56,66,0.25); transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 6px 20px rgba(23,56,66,0.32);}
+  .btn:active{transform:translateY(0);}
+  .btn.gold{background:linear-gradient(135deg, var(--gold-deep), var(--gold), var(--gold-light)); box-shadow:0 4px 14px rgba(201,151,63,0.35);}
+  .btn.ghost{background:transparent; color:var(--red); border:1px solid var(--red); font-weight:600; box-shadow:none;}
   .tabs2{display:flex; gap:8px; margin-bottom:16px;}
   .tabs2 button{flex:1; padding:10px; border:1px solid var(--line); background:#FAFAF7; border-radius:9px; font-weight:700; font-size:13px; cursor:pointer; color:var(--slate);}
   .tabs2 button.active{background:var(--blue-deep); color:#fff; border-color:var(--blue-deep);}
@@ -36,15 +74,34 @@
   .msg.ok{background:#DCF3E6; color:#1F8A5C;}
   .hidden{display:none !important;}
   .results-count{font-size:13px; color:var(--slate); margin:4px 2px 14px;}
-  .teacher-card{background:var(--card); border-radius:var(--radius); border:1px solid var(--line); padding:16px; margin-bottom:14px; display:flex; gap:14px; box-shadow:0 2px 8px rgba(20,30,40,0.04);}
-  .avatar{width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg, var(--gold), #E0A860); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex-shrink:0; font-family:Georgia, serif;}
+  .teacher-card{background:var(--card); border-radius:var(--radius); border:1px solid var(--line); padding:16px; margin-bottom:14px; display:flex; gap:14px; box-shadow:0 3px 12px rgba(23,56,66,0.06); transition:box-shadow .2s, transform .2s;}
+  .teacher-card:hover{box-shadow:0 8px 24px rgba(23,56,66,0.12); transform:translateY(-1px);}
+  .avatar{width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg, var(--gold-deep), var(--gold), var(--gold-light)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex-shrink:0; font-family:'Playfair Display', serif; box-shadow:0 0 0 3px #fff, 0 0 0 4px rgba(201,151,63,0.3);}
   .t-body{flex:1; min-width:0;}
   .t-name{font-weight:700; font-size:15.5px;}
-  .badge{font-size:10px; background:#E6F4EF; color:#1F8A5C; padding:2px 7px; border-radius:20px; font-weight:700; margin-left:6px;}
+  .badge{font-size:10px; background:linear-gradient(135deg, #E6F4EF, #D3EEE1); color:#1F8A5C; padding:3px 8px; border-radius:20px; font-weight:700; margin-left:6px; letter-spacing:0.3px;}
   .t-meta{font-size:12.5px; color:var(--slate); margin:3px 0 8px;}
   .tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
   .tag{font-size:11px; background:#EEF3F1; color:var(--blue-deep); padding:3px 9px; border-radius:20px; font-weight:600;}
-  .wa-btn{display:inline-flex; align-items:center; gap:7px; background:var(--whatsapp); color:#fff; padding:9px 16px; border-radius:9px; font-weight:700; font-size:13px; border:none; cursor:pointer;}
+  .wa-btn{display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg, var(--whatsapp), #1FBE5A); color:#fff; padding:9px 16px; border-radius:9px; font-weight:700; font-size:13px; border:none; cursor:pointer; box-shadow:0 3px 10px rgba(37,211,102,0.3); transition:transform .15s;}
+  .wa-btn:hover{transform:translateY(-1px);}
+
+  /* Multi-select chip picker (subjects / boards / classes) */
+  .multiselect{border:1px solid var(--line); border-radius:9px; background:#FBFAF5; padding:8px; margin-bottom:0;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;}
+  .chips:empty{margin-bottom:0;}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+    background:linear-gradient(135deg, #FBF3E2, #F3E3BE); color:var(--gold-deep);
+    border:1px solid rgba(201,151,63,0.4); padding:5px 6px 5px 11px; border-radius:20px;
+  }
+  .chip-x{
+    border:none; background:rgba(201,151,63,0.25); color:var(--gold-deep); width:16px; height:16px;
+    border-radius:50%; font-size:11px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .chip-x:hover{background:rgba(201,151,63,0.45);}
+  .multiselect select{border:none; background:transparent; padding:4px 2px; font-size:13px; color:var(--slate);}
+  .multiselect select:focus{box-shadow:none;}
   .empty{text-align:center; padding:30px 20px; color:var(--slate); font-size:13px;}
   .status-pill{display:inline-block; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; margin-bottom:14px;}
   .status-pending{background:#FDF0DA; color:#A9740F;}
@@ -130,9 +187,15 @@
         <div class="field"><label>Password</label><input id="su-password" type="password" placeholder="Min 6 characters"></div>
         <div class="field"><label>Phone (future OTP recovery)</label><input id="su-phone" inputmode="numeric" maxlength="10"></div>
         <div class="field"><label>WhatsApp number</label><input id="su-whatsapp" placeholder="919876543210"></div>
-        <div class="field"><label>Subjects (comma separated)</label><input id="su-subjects"></div>
-        <div class="field"><label>Boards (comma separated)</label><input id="su-boards"></div>
-        <div class="field"><label>Classes (comma separated)</label><input id="su-classes"></div>
+        <div class="field"><label>Subjects</label>
+          <div class="multiselect" id="su-subjects"><div class="chips" id="su-subjects-chips"></div><select id="su-subjects-select"></select></div>
+        </div>
+        <div class="field"><label>Boards</label>
+          <div class="multiselect" id="su-boards"><div class="chips" id="su-boards-chips"></div><select id="su-boards-select"></select></div>
+        </div>
+        <div class="field"><label>Classes</label>
+          <div class="multiselect" id="su-classes"><div class="chips" id="su-classes-chips"></div><select id="su-classes-select"></select></div>
+        </div>
         <div class="field"><label>Mode</label><select id="su-mode"><option>Online</option><option>Offline</option><option>Both</option></select></div>
         <div class="field"><label>Pincode</label><input id="su-pincode" inputmode="numeric" maxlength="6"></div>
         <div class="field"><label>Experience</label><input id="su-exp" placeholder="e.g. 5 yrs"></div>
@@ -151,9 +214,15 @@
       <div class="toggle-row"><span>Listing active (visible to parents)</span><input type="checkbox" id="active-toggle"></div>
       <div class="field"><label>Full name</label><input id="ed-name"></div>
       <div class="field"><label>WhatsApp number</label><input id="ed-whatsapp"></div>
-      <div class="field"><label>Subjects</label><input id="ed-subjects"></div>
-      <div class="field"><label>Boards</label><input id="ed-boards"></div>
-      <div class="field"><label>Classes</label><input id="ed-classes"></div>
+      <div class="field"><label>Subjects</label>
+        <div class="multiselect" id="ed-subjects"><div class="chips" id="ed-subjects-chips"></div><select id="ed-subjects-select"></select></div>
+      </div>
+      <div class="field"><label>Boards</label>
+        <div class="multiselect" id="ed-boards"><div class="chips" id="ed-boards-chips"></div><select id="ed-boards-select"></select></div>
+      </div>
+      <div class="field"><label>Classes</label>
+        <div class="multiselect" id="ed-classes"><div class="chips" id="ed-classes-chips"></div><select id="ed-classes-select"></select></div>
+      </div>
       <div class="field"><label>Mode</label><select id="ed-mode"><option>Online</option><option>Offline</option><option>Both</option></select></div>
       <div class="field"><label>Pincode</label><input id="ed-pincode"></div>
       <div class="field"><label>Experience</label><input id="ed-exp"></div>
@@ -213,6 +282,42 @@ const firebaseConfig = {
   const usernameToEmail = (u) => `${u.trim().toLowerCase()}@${USERNAME_AUTH_DOMAIN}`;
   const splitList = (s) => s.split(",").map(x=>x.trim()).filter(Boolean);
   const initials = (name) => name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+
+  // ---------- Dropdown + chip multi-select (subjects / boards / classes) ----------
+  const OPTION_LISTS = {
+    subjects: ["Mathematics","Science","English","Physics","Chemistry","Biology","Accounts","Economics","Computer Science","Hindi","Marathi","Social Studies"],
+    boards: ["CBSE","ICSE","State Board","IB","IGCSE"],
+    classes: ["1-5","6-8","9-10","11-12"]
+  };
+  const multiSelectState = {};
+  function renderChips(prefix){
+    const el = document.getElementById(prefix+"-chips");
+    el.innerHTML = multiSelectState[prefix].map(v =>
+      `<span class="chip">${v}<button type="button" class="chip-x" data-prefix="${prefix}" data-val="${v}">×</button></span>`
+    ).join("");
+    el.querySelectorAll(".chip-x").forEach(btn=>{
+      btn.onclick = () => {
+        multiSelectState[prefix] = multiSelectState[prefix].filter(v => v !== btn.dataset.val);
+        renderChips(prefix);
+      };
+    });
+  }
+  function setupMultiSelect(prefix, listKey, initial){
+    multiSelectState[prefix] = [...(initial||[])];
+    const select = document.getElementById(prefix+"-select");
+    select.innerHTML = '<option value="">+ Add ' + listKey.slice(0,-1) + '</option>' +
+      OPTION_LISTS[listKey].map(o=>`<option value="${o}">${o}</option>`).join("");
+    select.onchange = () => {
+      const v = select.value;
+      if(v && !multiSelectState[prefix].includes(v)) multiSelectState[prefix].push(v);
+      select.value = "";
+      renderChips(prefix);
+    };
+    renderChips(prefix);
+  }
+  setupMultiSelect("su-subjects", "subjects");
+  setupMultiSelect("su-boards", "boards");
+  setupMultiSelect("su-classes", "classes");
 
   // ---------- ROUTER: only one section visible at a time ----------
   const sections = { parent: "view-parent", teacher: "view-teacher", admin: "view-admin" };
@@ -297,6 +402,17 @@ const firebaseConfig = {
   };
   function tMsg(text,type){ document.getElementById("teacher-msg").innerHTML = `<div class="msg ${type}">${text}</div>`; }
 
+  // Friendlier text for common Firebase Auth error codes
+  function friendlyAuthError(err){
+    const code = err.code || "";
+    if(code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found"))
+      return "Incorrect username/email or password — or this account doesn't exist yet.";
+    if(code.includes("email-already-in-use")) return "That username is already taken — try another.";
+    if(code.includes("weak-password")) return "Password must be at least 6 characters.";
+    if(code.includes("invalid-email")) return "That doesn't look like a valid email/username format.";
+    return err.message.replace("Firebase: ","");
+  }
+
   document.getElementById("signup-btn").onclick = async () => {
     const name = document.getElementById("su-name").value.trim();
     const username = document.getElementById("su-username").value.trim();
@@ -308,23 +424,23 @@ const firebaseConfig = {
         name, username,
         phone: document.getElementById("su-phone").value.trim(),
         whatsapp: document.getElementById("su-whatsapp").value.trim(),
-        subjects: splitList(document.getElementById("su-subjects").value),
-        boards: splitList(document.getElementById("su-boards").value),
-        classes: splitList(document.getElementById("su-classes").value),
+        subjects: multiSelectState["su-subjects"],
+        boards: multiSelectState["su-boards"],
+        classes: multiSelectState["su-classes"],
         mode: document.getElementById("su-mode").value,
         pincode: document.getElementById("su-pincode").value.trim(),
         experience: document.getElementById("su-exp").value.trim(),
         status:"pending", active:true, verified:false, whatsappClicks:0, createdAt: serverTimestamp()
       });
       tMsg("Registered! Your profile is pending admin approval.","ok");
-    }catch(err){ tMsg(err.message.replace("Firebase: ",""),"error"); }
+    }catch(err){ tMsg(friendlyAuthError(err),"error"); }
   };
   document.getElementById("login-btn").onclick = async () => {
     const username = document.getElementById("login-username").value.trim();
     const password = document.getElementById("login-password").value;
     if(!username || !password){ tMsg("Enter your username and password.","error"); return; }
     try{ await signInWithEmailAndPassword(teacherAuth, usernameToEmail(username), password); }
-    catch(err){ tMsg(err.message.replace("Firebase: ",""),"error"); }
+    catch(err){ tMsg(friendlyAuthError(err),"error"); }
   };
   document.getElementById("forgot-link").onclick = (e) => { e.preventDefault(); tMsg("OTP-based recovery will be added in the next phase.","ok"); };
   document.getElementById("teacher-logout-btn").onclick = () => signOut(teacherAuth);
@@ -348,9 +464,9 @@ const firebaseConfig = {
     document.getElementById("active-toggle").checked = !!t.active;
     document.getElementById("ed-name").value = t.name||"";
     document.getElementById("ed-whatsapp").value = t.whatsapp||"";
-    document.getElementById("ed-subjects").value = (t.subjects||[]).join(", ");
-    document.getElementById("ed-boards").value = (t.boards||[]).join(", ");
-    document.getElementById("ed-classes").value = (t.classes||[]).join(", ");
+    setupMultiSelect("ed-subjects", "subjects", t.subjects||[]);
+    setupMultiSelect("ed-boards", "boards", t.boards||[]);
+    setupMultiSelect("ed-classes", "classes", t.classes||[]);
     document.getElementById("ed-mode").value = t.mode||"Online";
     document.getElementById("ed-pincode").value = t.pincode||"";
     document.getElementById("ed-exp").value = t.experience||"";
@@ -362,9 +478,9 @@ const firebaseConfig = {
       await updateDoc(doc(db,"teachers",user.uid), {
         name: document.getElementById("ed-name").value.trim(),
         whatsapp: document.getElementById("ed-whatsapp").value.trim(),
-        subjects: splitList(document.getElementById("ed-subjects").value),
-        boards: splitList(document.getElementById("ed-boards").value),
-        classes: splitList(document.getElementById("ed-classes").value),
+        subjects: multiSelectState["ed-subjects"],
+        boards: multiSelectState["ed-boards"],
+        classes: multiSelectState["ed-classes"],
         mode: document.getElementById("ed-mode").value,
         pincode: document.getElementById("ed-pincode").value.trim(),
         experience: document.getElementById("ed-exp").value.trim()
@@ -384,7 +500,7 @@ const firebaseConfig = {
     const email = document.getElementById("admin-email").value.trim();
     const password = document.getElementById("admin-password").value;
     try{ await signInWithEmailAndPassword(adminAuth, email, password); }
-    catch(err){ aMsg(err.message.replace("Firebase: ","")); }
+    catch(err){ aMsg(friendlyAuthError(err)); }
   };
   document.getElementById("admin-logout-btn").onclick = () => signOut(adminAuth);
 
