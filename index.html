@@ -491,8 +491,7 @@
 
   // ================= ADMIN PANEL =================
   // Separate Auth instance so an admin login doesn't collide with a teacher session
-  const { initializeApp: initApp2 } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const adminApp = initApp2(firebaseConfig, "adminApp");
+  const adminApp = initializeApp(firebaseConfig, "adminApp");
   const adminAuth = getAuth(adminApp);
 
   function aMsg(text){ document.getElementById("admin-msg").innerHTML = `<div class="msg error">${text}</div>`; }
