@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TuitionSetu</title>
+<title>Special Home Tuitions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -129,7 +129,7 @@
 <body>
 
 <header class="top">
-  <h1 id="page-title">TuitionSetu</h1>
+  <h1 id="page-title">Special Home Tuitions</h1>
   <p id="page-sub">Find verified teachers near you — connect on WhatsApp in one tap</p>
   <a class="teacher-link hidden" href="#teacher" id="teacher-link">Are you a teacher? Register / Login →</a>
 </header>
@@ -265,16 +265,16 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   // ── Fill this in from your Firebase project (Project Settings → General → Your apps) ──
-const firebaseConfig = {
-  apiKey: "AIzaSyCKLVXyqNlOQJ675tKB7vaQHmJXlH7vqwU",
-  authDomain: "sht-app-e6cf8.firebaseapp.com",
-  projectId: "sht-app-e6cf8",
-  storageBucket: "sht-app-e6cf8.firebasestorage.app",
-  messagingSenderId: "15096527758",
-  appId: "1:15096527758:web:520b23be74ac5be0bec2df",
-  measurementId: "G-QQFNLZPL3K"
-};
-  const USERNAME_AUTH_DOMAIN = "tuitionsetu-teacher.internal";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCKLVXyqNlOQJ675tKB7vaQHmJXlH7vqwU",
+    authDomain: "sht-app-e6cf8.firebaseapp.com",
+    projectId: "sht-app-e6cf8",
+    storageBucket: "sht-app-e6cf8.firebasestorage.app",
+    messagingSenderId: "15096527758",
+    appId: "1:15096527758:web:520b23be74ac5be0bec2df",
+    measurementId: "G-QQFNLZPL3K"
+  };
+  const USERNAME_AUTH_DOMAIN = "sht-teacher.internal";
 
   const app = initializeApp(firebaseConfig);
   const teacherAuth = getAuth(app);              // used for teacher login/signup
@@ -328,7 +328,7 @@ const firebaseConfig = {
     document.getElementById(sections[key]).classList.remove("hidden");
 
     document.getElementById("teacher-link").classList.toggle("hidden", key !== "parent");
-    document.getElementById("page-title").textContent = key==="admin" ? "TuitionSetu Admin" : key==="teacher" ? "Teacher Portal" : "TuitionSetu";
+    document.getElementById("page-title").textContent = key==="admin" ? "Special Home Tuitions — Admin" : key==="teacher" ? "Teacher Portal" : "Special Home Tuitions";
     document.getElementById("page-sub").textContent = key==="admin" ? "Private — approvals and moderation only"
       : key==="teacher" ? "Register your profile and manage it" : "Find verified teachers near you — connect on WhatsApp in one tap";
   }
@@ -342,7 +342,7 @@ const firebaseConfig = {
     document.getElementById("results-count").textContent = list.length + (list.length===1 ? " teacher found" : " teachers found");
     if(list.length===0){ wrap.innerHTML = '<div class="empty">No teachers match yet — try widening a filter.</div>'; return; }
     wrap.innerHTML = list.map(t=>{
-      const msg = encodeURIComponent(`Hi ${t.name}, I found your profile on TuitionSetu. I'm looking for a ${t.subjects?.[0]||''} teacher for ${t.boards?.[0]||''} Class ${t.classes?.[0]||''} (${t.mode}). Are you available?`);
+      const msg = encodeURIComponent(`Hi ${t.name}, I found your profile on Special Home Tuitions. I'm looking for a ${t.subjects?.[0]||''} teacher for ${t.boards?.[0]||''} Class ${t.classes?.[0]||''} (${t.mode}). Are you available?`);
       return `<div class="teacher-card">
         <div class="avatar">${initials(t.name)}</div>
         <div class="t-body">
