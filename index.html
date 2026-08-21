@@ -490,9 +490,12 @@
   });
 
   // ================= ADMIN PANEL =================
-  // Separate Auth instance so an admin login doesn't collide with a teacher session
+  // Separate Auth instance so an admin login doesn't collide with a teacher session.
+  // IMPORTANT: Firestore reads must use a Firestore instance tied to THIS SAME app,
+  // otherwise Firestore can't see the admin's login and permission checks fail.
   const adminApp = initializeApp(firebaseConfig, "adminApp");
   const adminAuth = getAuth(adminApp);
+  const adminDb = getFirestore(adminApp);
 
   function aMsg(text){ document.getElementById("admin-msg").innerHTML = `<div class="msg error">${text}</div>`; }
   document.getElementById("admin-login-btn").onclick = async () => {
@@ -509,7 +512,7 @@
       document.getElementById("admin-dash").classList.add("hidden");
       return;
     }
-    const adminDoc = await getDoc(doc(db,"admins",user.uid));
+    const adminDoc = await getDoc(doc(adminDb,"admins",user.uid));
     if(!adminDoc.exists()){ aMsg("This account is not authorized as admin."); await signOut(adminAuth); return; }
     document.getElementById("admin-login-card").classList.add("hidden");
     document.getElementById("admin-dash").classList.remove("hidden");
@@ -523,7 +526,7 @@
       <div class="pill-row">${opts}</div></div>`;
   }
   async function loadAdminDashboard(){
-    const snap = await getDocs(collection(db,"teachers"));
+    const snap = await getDocs(collection(adminDb,"teachers"));
     const all = snap.docs.map(d=>({id:d.id, ...d.data()}));
     document.getElementById("a-stat-total").textContent = all.length;
     const pending = all.filter(t=>t.status==="pending");
@@ -539,7 +542,7 @@
       : '<div class="empty">No approved teachers yet.</div>';
     document.querySelectorAll("[data-action]").forEach(btn=>{
       btn.addEventListener("click", async () => {
-        const id = btn.dataset.id, action = btn.dataset.action, ref = doc(db,"teachers",id);
+        const id = btn.dataset.id, action = btn.dataset.action, ref = doc(adminDb,"teachers",id);
         if(action==="approve") await updateDoc(ref, { status:"approved" });
         if(action==="reject") await updateDoc(ref, { status:"rejected" });
         if(action==="toggleVerify"){ const s=await getDoc(ref); await updateDoc(ref,{verified:!s.data().verified}); }
