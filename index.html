@@ -243,11 +243,15 @@
       <div class="stat-grid">
         <div class="stat"><div class="num" id="a-stat-total">—</div><div class="lbl">Total Teachers</div></div>
         <div class="stat"><div class="num" id="a-stat-pending">—</div><div class="lbl">Pending</div></div>
+        <div class="stat"><div class="num" id="a-stat-active">—</div><div class="lbl">Active Listings</div></div>
+        <div class="stat"><div class="num" id="a-stat-clicks">—</div><div class="lbl">WhatsApp Clicks</div></div>
       </div>
       <div class="block-title">Pending Approval</div>
       <div id="pending-list"><div class="empty">Loading…</div></div>
       <div class="block-title">Approved Teachers</div>
       <div id="approved-list"><div class="empty">Loading…</div></div>
+      <div class="block-title">Rejected</div>
+      <div id="rejected-list"><div class="empty">Loading…</div></div>
     </div>
   </section>
 
@@ -260,7 +264,7 @@
     onAuthStateChanged, signOut
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
-    getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc,
+    getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc,
     query, where, increment, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -528,18 +532,32 @@
   async function loadAdminDashboard(){
     const snap = await getDocs(collection(adminDb,"teachers"));
     const all = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    document.getElementById("a-stat-total").textContent = all.length;
     const pending = all.filter(t=>t.status==="pending");
     const approved = all.filter(t=>t.status==="approved");
+    const rejected = all.filter(t=>t.status==="rejected");
+    const activeListings = approved.filter(t=>t.active!==false);
+    const totalClicks = all.reduce((sum,t)=> sum + (t.whatsappClicks||0), 0);
+
+    // "Total Teachers" excludes rejected profiles — rejected ones are effectively out
+    document.getElementById("a-stat-total").textContent = pending.length + approved.length;
     document.getElementById("a-stat-pending").textContent = pending.length;
+    document.getElementById("a-stat-active").textContent = activeListings.length;
+    document.getElementById("a-stat-clicks").textContent = totalClicks;
+
     document.getElementById("pending-list").innerHTML = pending.length ? pending.map(t=>adminRow(t,
       `<button class="pill approve" data-action="approve" data-id="${t.id}">Approve</button>
-       <button class="pill reject" data-action="reject" data-id="${t.id}">Reject</button>`)).join("")
+       <button class="pill reject" data-action="reject" data-id="${t.id}">Reject</button>
+       <button class="pill reject" data-action="delete" data-id="${t.id}">Delete</button>`)).join("")
       : '<div class="empty">No pending registrations.</div>';
     document.getElementById("approved-list").innerHTML = approved.length ? approved.map(t=>adminRow(t,
       `<button class="pill verify" data-action="toggleVerify" data-id="${t.id}">${t.verified?"Unverify":"Verify"}</button>
-       <button class="pill reject" data-action="suspend" data-id="${t.id}">${t.active===false?"Unsuspend":"Suspend"}</button>`)).join("")
+       <button class="pill reject" data-action="suspend" data-id="${t.id}">${t.active===false?"Unsuspend":"Suspend"}</button>
+       <button class="pill reject" data-action="delete" data-id="${t.id}">Delete</button>`)).join("")
       : '<div class="empty">No approved teachers yet.</div>';
+    document.getElementById("rejected-list").innerHTML = rejected.length ? rejected.map(t=>adminRow(t,
+      `<button class="pill reject" data-action="delete" data-id="${t.id}">Delete</button>`)).join("")
+      : '<div class="empty">No rejected profiles.</div>';
+
     document.querySelectorAll("[data-action]").forEach(btn=>{
       btn.addEventListener("click", async () => {
         const id = btn.dataset.id, action = btn.dataset.action, ref = doc(adminDb,"teachers",id);
@@ -547,6 +565,10 @@
         if(action==="reject") await updateDoc(ref, { status:"rejected" });
         if(action==="toggleVerify"){ const s=await getDoc(ref); await updateDoc(ref,{verified:!s.data().verified}); }
         if(action==="suspend"){ const s=await getDoc(ref); await updateDoc(ref,{active: s.data().active===false ? true:false}); }
+        if(action==="delete"){
+          if(!confirm("Permanently delete this teacher's profile? This can't be undone.")) return;
+          await deleteDoc(ref);
+        }
         loadAdminDashboard();
       });
     });
