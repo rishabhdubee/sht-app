@@ -364,6 +364,13 @@
       });
     });
   }
+  // Two pincodes are treated as "nearby" if they share the same first 3 digits —
+  // in India's postal system this groups the same city/locality area together.
+  function isNearbyPincode(teacherPincode, parentPincode){
+    if(!teacherPincode || !parentPincode) return false;
+    return teacherPincode.slice(0,3) === parentPincode.slice(0,3);
+  }
+
   function applyFilters(){
     const subject = document.getElementById("f-subject").value;
     const board = document.getElementById("f-board").value;
@@ -375,7 +382,13 @@
       if(board && !(t.boards||[]).includes(board)) return false;
       if(cls && !(t.classes||[]).includes(cls)) return false;
       if(mode && t.mode!=="Both" && t.mode!==mode) return false;
-      if(pincode && t.pincode!==pincode) return false;
+
+      // Pincode only matters for offline tuition — a purely online teacher
+      // has no "nearby" concept, so location never filters them out.
+      if(pincode && t.mode !== "Online"){
+        const searchingOffline = mode === "Offline" || mode === "";
+        if(searchingOffline && !isNearbyPincode(t.pincode, pincode)) return false;
+      }
       return true;
     }));
   }
