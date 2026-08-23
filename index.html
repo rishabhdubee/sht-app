@@ -53,8 +53,9 @@
   .field{display:flex; flex-direction:column; gap:5px; margin-bottom:12px;}
   .field.full{grid-column:1/-1;}
   label{font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--slate); font-weight:600;}
-  input, select{padding:11px 12px; border-radius:9px; border:1px solid var(--line); background:#FBFAF5; font-size:14px; color:var(--ink); width:100%; transition:border-color .2s, box-shadow .2s;}
-  input:focus, select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,151,63,0.15);}
+  input, select, textarea{padding:11px 12px; border-radius:9px; border:1px solid var(--line); background:#FBFAF5; font-size:14px; color:var(--ink); width:100%; transition:border-color .2s, box-shadow .2s; font-family:inherit;}
+  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,151,63,0.15);}
+  textarea{resize:vertical;}
   .filter-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
   .btn{
     width:100%; padding:13px; border:none; border-radius:10px;
@@ -85,6 +86,22 @@
   .tag{font-size:11px; background:#EEF3F1; color:var(--blue-deep); padding:3px 9px; border-radius:20px; font-weight:600;}
   .wa-btn{display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg, var(--whatsapp), #1FBE5A); color:#fff; padding:9px 16px; border-radius:9px; font-weight:700; font-size:13px; border:none; cursor:pointer; box-shadow:0 3px 10px rgba(37,211,102,0.3); transition:transform .15s;}
   .wa-btn:hover{transform:translateY(-1px);}
+  .card-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .more-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    background:#FBF6EA; color:var(--gold-deep); border:1px solid rgba(201,151,63,0.45);
+    font-size:12.5px; font-weight:700; cursor:pointer; padding:9px 14px; border-radius:9px;
+    transition:background .2s, transform .15s, border-color .2s;
+  }
+  .more-btn:hover{background:#F5EBD3; border-color:var(--gold); transform:translateY(-1px);}
+  .more-btn .chev{display:inline-block; transition:transform .2s; font-size:10px;}
+  .more-btn.open .chev{transform:rotate(180deg);}
+  .desc-panel{
+    font-size:13px; color:var(--ink); line-height:1.6;
+    background:linear-gradient(135deg, #FBF9F2, #FAF5E8);
+    border:1px solid rgba(201,151,63,0.3); border-left:3px solid var(--gold);
+    border-radius:10px; padding:12px 14px; margin-bottom:10px; white-space:pre-wrap;
+  }
 
   /* Multi-select chip picker (subjects / boards / classes) */
   .multiselect{border:1px solid var(--line); border-radius:9px; background:#FBFAF5; padding:8px; margin-bottom:0;}
@@ -199,6 +216,7 @@
         <div class="field"><label>Mode</label><select id="su-mode"><option>Online</option><option>Offline</option><option>Both</option></select></div>
         <div class="field"><label>Pincode</label><input id="su-pincode" inputmode="numeric" maxlength="6"></div>
         <div class="field"><label>Experience</label><input id="su-exp" placeholder="e.g. 5 yrs"></div>
+        <div class="field full"><label>About you (shown to parents)</label><textarea id="su-description" rows="4" placeholder="Tell parents about your teaching style, achievements, why they should choose you..."></textarea></div>
         <button class="btn gold" id="signup-btn">Submit for Approval</button>
       </div>
       <a href="#" class="link-back">← Back to teacher search</a>
@@ -226,6 +244,7 @@
       <div class="field"><label>Mode</label><select id="ed-mode"><option>Online</option><option>Offline</option><option>Both</option></select></div>
       <div class="field"><label>Pincode</label><input id="ed-pincode"></div>
       <div class="field"><label>Experience</label><input id="ed-exp"></div>
+      <div class="field full"><label>About you (shown to parents)</label><textarea id="ed-description" rows="4"></textarea></div>
       <button class="btn" id="save-btn">Save Changes</button>
     </div>
   </section>
@@ -341,19 +360,28 @@
 
   // ================= PARENT SEARCH =================
   let ALL_TEACHERS = [];
+  function escapeHtml(str){
+    return (str||"").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+
   function renderResults(list){
     const wrap = document.getElementById("results");
     document.getElementById("results-count").textContent = list.length + (list.length===1 ? " teacher found" : " teachers found");
     if(list.length===0){ wrap.innerHTML = '<div class="empty">No teachers match yet — try widening a filter.</div>'; return; }
     wrap.innerHTML = list.map(t=>{
       const msg = encodeURIComponent(`Hi ${t.name}, I found your profile on Special Home Tuitions. I'm looking for a ${t.subjects?.[0]||''} teacher for ${t.boards?.[0]||''} Class ${t.classes?.[0]||''} (${t.mode}). Are you available?`);
+      const desc = escapeHtml(t.description).trim();
       return `<div class="teacher-card">
         <div class="avatar">${initials(t.name)}</div>
         <div class="t-body">
           <span class="t-name">${t.name}</span>${t.verified?'<span class="badge">VERIFIED</span>':''}
           <div class="t-meta">${t.experience||''} experience · Pincode ${t.pincode||''}</div>
           <div class="tags">${(t.subjects||[]).map(s=>`<span class="tag">${s}</span>`).join('')}${(t.boards||[]).map(b=>`<span class="tag">${b}</span>`).join('')}<span class="tag">${t.mode}</span></div>
-          <button class="wa-btn" data-id="${t.id}" data-phone="${t.whatsapp}" data-msg="${msg}">WhatsApp</button>
+          <div class="desc-panel hidden" id="desc-${t.id}">${desc || "This teacher hasn't added a description yet."}</div>
+          <div class="card-actions">
+            <button class="wa-btn" data-id="${t.id}" data-phone="${t.whatsapp}" data-msg="${msg}">WhatsApp</button>
+            <button class="more-btn" data-toggle="${t.id}">Show more details <span class="chev">▾</span></button>
+          </div>
         </div></div>`;
     }).join("");
     wrap.querySelectorAll(".wa-btn").forEach(btn=>{
@@ -361,6 +389,14 @@
         const {id, phone, msg} = btn.dataset;
         window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
         try{ await updateDoc(doc(db,"teachers",id), { whatsappClicks: increment(1) }); }catch(e){}
+      });
+    });
+    wrap.querySelectorAll(".more-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const panel = document.getElementById("desc-"+btn.dataset.toggle);
+        const nowHidden = panel.classList.toggle("hidden");
+        btn.classList.toggle("open", !nowHidden);
+        btn.innerHTML = nowHidden ? 'Show more details <span class="chev">▾</span>' : 'Show less <span class="chev">▾</span>';
       });
     });
   }
@@ -447,6 +483,7 @@
         mode: document.getElementById("su-mode").value,
         pincode: document.getElementById("su-pincode").value.trim(),
         experience: document.getElementById("su-exp").value.trim(),
+        description: document.getElementById("su-description").value.trim(),
         status:"pending", active:true, verified:false, whatsappClicks:0, createdAt: serverTimestamp()
       });
       tMsg("Registered! Your profile is pending admin approval.","ok");
@@ -487,6 +524,7 @@
     document.getElementById("ed-mode").value = t.mode||"Online";
     document.getElementById("ed-pincode").value = t.pincode||"";
     document.getElementById("ed-exp").value = t.experience||"";
+    document.getElementById("ed-description").value = t.description||"";
     document.getElementById("active-toggle").onchange = async (e) => {
       await updateDoc(doc(db,"teachers",user.uid), { active: e.target.checked });
       document.getElementById("stat-active").textContent = e.target.checked ? "Active":"Paused";
@@ -500,7 +538,8 @@
         classes: multiSelectState["ed-classes"],
         mode: document.getElementById("ed-mode").value,
         pincode: document.getElementById("ed-pincode").value.trim(),
-        experience: document.getElementById("ed-exp").value.trim()
+        experience: document.getElementById("ed-exp").value.trim(),
+        description: document.getElementById("ed-description").value.trim()
       });
       alert("Profile updated.");
     };
