@@ -141,9 +141,63 @@
   .link-back{display:block; text-align:center; font-size:12.5px; color:var(--slate); margin-top:10px; text-decoration:none;}
   .logout-wrap{text-align:right; margin-bottom:6px;}
   .logout-wrap button{background:none; border:none; color:var(--slate); font-size:12.5px; text-decoration:underline; cursor:pointer;}
+
+  /* Onboarding overlay */
+  .onboarding-overlay{
+    position:fixed; inset:0; z-index:999;
+    background:linear-gradient(135deg, rgba(23,56,66,0.97), rgba(44,95,111,0.97));
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    backdrop-filter:blur(4px);
+  }
+  .onboarding-overlay.hidden{display:none;}
+  .onboarding-card{
+    background:var(--card); border-radius:20px; padding:32px 26px; max-width:420px; width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35); text-align:center;
+    border-top:3px solid var(--gold);
+  }
+  .ob-eyebrow{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--gold-deep); font-weight:700; margin-bottom:8px;}
+  .onboarding-card h2{font-family:'Playfair Display', serif; font-size:22px; margin:0 0 8px; color:var(--ink);}
+  .onboarding-card p{font-size:13px; color:var(--slate); margin:0 0 22px;}
+  .ob-options{display:flex; flex-direction:column; gap:10px;}
+  .ob-btn{
+    padding:14px 16px; border-radius:12px; border:1.5px solid var(--line); background:#FBFAF5;
+    font-size:14.5px; font-weight:700; color:var(--ink); cursor:pointer; text-align:left;
+    transition:border-color .2s, background .2s, transform .15s;
+  }
+  .ob-btn:hover{border-color:var(--gold); background:#FBF6EA; transform:translateX(2px);}
+  .ob-back{margin-top:16px; background:none; border:none; color:var(--slate); font-size:12.5px; cursor:pointer; text-decoration:underline;}
+  .category-banner{
+    display:flex; justify-content:space-between; align-items:center;
+    background:linear-gradient(135deg, #FBF3E2, #F3E3BE); border:1px solid rgba(201,151,63,0.4);
+    border-radius:10px; padding:9px 14px; margin-bottom:14px; font-size:12.5px; color:var(--gold-deep); font-weight:700;
+  }
+  .category-banner button{background:none; border:none; color:var(--blue-deep); font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer;}
 </style>
 </head>
 <body>
+
+<!-- ============ ONBOARDING OVERLAY ============ -->
+<div class="onboarding-overlay" id="onboarding">
+  <div class="onboarding-card">
+    <div id="ob-step1">
+      <div class="ob-eyebrow">Special Home Tuitions</div>
+      <h2>Who's this for?</h2>
+      <p>Just one quick question to get you to the right place.</p>
+      <div class="ob-options">
+        <button class="ob-btn" data-role="student">🎓 I'm a Student / Parent</button>
+        <button class="ob-btn" data-role="teacher">🧑‍🏫 I'm a Teacher</button>
+      </div>
+    </div>
+    <div id="ob-step2" class="hidden">
+      <div class="ob-eyebrow">Almost there</div>
+      <h2>What are you looking for?</h2>
+      <p>This decides which subjects and options we show you next.</p>
+      <div class="ob-options" id="ob-categories"></div>
+      <button class="ob-back" id="ob-back-btn">← Back</button>
+    </div>
+  </div>
+</div>
+
 
 <header class="top">
   <h1 id="page-title">Special Home Tuitions</h1>
@@ -155,19 +209,20 @@
 
   <!-- ============ PARENT VIEW ============ -->
   <section id="view-parent">
+    <div class="category-banner" id="category-banner"></div>
     <div class="card">
       <div class="filter-grid">
         <div class="field">
-          <label>Subject</label>
-          <select id="f-subject"><option value="">Any</option><option>Mathematics</option><option>Science</option><option>English</option><option>Physics</option><option>Chemistry</option><option>Accounts</option></select>
+          <label id="lbl-subject">Subject</label>
+          <select id="f-subject"><option value="">Any</option></select>
         </div>
-        <div class="field">
-          <label>Board</label>
-          <select id="f-board"><option value="">Any</option><option>CBSE</option><option>ICSE</option><option>State Board</option><option>IB</option></select>
+        <div class="field" id="field-board">
+          <label id="lbl-board">Board</label>
+          <select id="f-board"><option value="">Any</option></select>
         </div>
-        <div class="field">
-          <label>Class</label>
-          <select id="f-class"><option value="">Any</option><option>1-5</option><option>6-8</option><option>9-10</option><option>11-12</option></select>
+        <div class="field" id="field-class">
+          <label id="lbl-class">Class</label>
+          <select id="f-class"><option value="">Any</option></select>
         </div>
         <div class="field">
           <label>Mode</label>
@@ -200,17 +255,20 @@
       </div>
       <div id="signup-form" class="hidden">
         <div class="field"><label>Full name</label><input id="su-name"></div>
+        <div class="field full"><label>Category you teach for</label>
+          <select id="su-category"></select>
+        </div>
         <div class="field"><label>Username</label><input id="su-username"></div>
         <div class="field"><label>Password</label><input id="su-password" type="password" placeholder="Min 6 characters"></div>
         <div class="field"><label>Phone (future OTP recovery)</label><input id="su-phone" inputmode="numeric" maxlength="10"></div>
         <div class="field"><label>WhatsApp number</label><input id="su-whatsapp" placeholder="919876543210"></div>
-        <div class="field"><label>Subjects</label>
+        <div class="field"><label id="su-lbl-subjects">Subjects</label>
           <div class="multiselect" id="su-subjects"><div class="chips" id="su-subjects-chips"></div><select id="su-subjects-select"></select></div>
         </div>
-        <div class="field"><label>Boards</label>
+        <div class="field" id="su-field-boards"><label id="su-lbl-boards">Boards</label>
           <div class="multiselect" id="su-boards"><div class="chips" id="su-boards-chips"></div><select id="su-boards-select"></select></div>
         </div>
-        <div class="field"><label>Classes</label>
+        <div class="field" id="su-field-classes"><label id="su-lbl-classes">Classes</label>
           <div class="multiselect" id="su-classes"><div class="chips" id="su-classes-chips"></div><select id="su-classes-select"></select></div>
         </div>
         <div class="field"><label>Mode</label><select id="su-mode"><option>Online</option><option>Offline</option><option>Both</option></select></div>
@@ -231,14 +289,17 @@
       </div>
       <div class="toggle-row"><span>Listing active (visible to parents)</span><input type="checkbox" id="active-toggle"></div>
       <div class="field"><label>Full name</label><input id="ed-name"></div>
+      <div class="field full"><label>Category you teach for</label>
+        <select id="ed-category"></select>
+      </div>
       <div class="field"><label>WhatsApp number</label><input id="ed-whatsapp"></div>
-      <div class="field"><label>Subjects</label>
+      <div class="field"><label id="ed-lbl-subjects">Subjects</label>
         <div class="multiselect" id="ed-subjects"><div class="chips" id="ed-subjects-chips"></div><select id="ed-subjects-select"></select></div>
       </div>
-      <div class="field"><label>Boards</label>
+      <div class="field" id="ed-field-boards"><label id="ed-lbl-boards">Boards</label>
         <div class="multiselect" id="ed-boards"><div class="chips" id="ed-boards-chips"></div><select id="ed-boards-select"></select></div>
       </div>
-      <div class="field"><label>Classes</label>
+      <div class="field" id="ed-field-classes"><label id="ed-lbl-classes">Classes</label>
         <div class="multiselect" id="ed-classes"><div class="chips" id="ed-classes-chips"></div><select id="ed-classes-select"></select></div>
       </div>
       <div class="field"><label>Mode</label><select id="ed-mode"><option>Online</option><option>Offline</option><option>Both</option></select></div>
@@ -306,12 +367,46 @@
   const splitList = (s) => s.split(",").map(x=>x.trim()).filter(Boolean);
   const initials = (name) => name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
 
-  // ---------- Dropdown + chip multi-select (subjects / boards / classes) ----------
-  const OPTION_LISTS = {
-    subjects: ["Mathematics","Science","English","Physics","Chemistry","Biology","Accounts","Economics","Computer Science","Hindi","Marathi","Social Studies"],
-    boards: ["CBSE","ICSE","State Board","IB","IGCSE"],
-    classes: ["1-5","6-8","9-10","11-12"]
+  // ---------- Categories: drive which subjects/boards/classes options apply ----------
+  const CATEGORIES = {
+    school: {
+      label: "School", subjectLabel: "Subject", boardLabel: "Board", classLabel: "Class",
+      subjects: ["Mathematics","Science","English","Physics","Chemistry","Biology","Accounts","Economics","Computer Science","Hindi","Marathi","Social Studies"],
+      boards: ["CBSE","ICSE","State Board","IB","IGCSE"],
+      classes: ["1-5","6-8","9-10","11-12"]
+    },
+    college: {
+      label: "College", subjectLabel: "Subject", boardLabel: "Stream", classLabel: "Year",
+      subjects: ["Accounts","Economics","Statistics","Computer Science","Business Studies","Mathematics","Physics","Chemistry"],
+      boards: ["Arts","Commerce","Science","Engineering","Management"],
+      classes: ["1st Year","2nd Year","3rd Year","4th Year"]
+    },
+    degree: {
+      label: "Degree", subjectLabel: "Subject", boardLabel: "Degree Program", classLabel: "Year",
+      subjects: ["Accounts","Economics","Statistics","Computer Science","Mathematics","Law","Management"],
+      boards: ["B.Com","B.A.","B.Sc","BBA","BCA","B.E./B.Tech","LLB","M.Com","M.A.","M.Sc","MBA"],
+      classes: ["1st Year","2nd Year","3rd Year","4th Year","Final Year"]
+    },
+    entrance: {
+      label: "Entrance Exams (NEET & JEE)", subjectLabel: "Subject", boardLabel: "Exam", classLabel: "Level",
+      subjects: ["Physics","Chemistry","Biology","Mathematics"],
+      boards: ["NEET","JEE Main","JEE Advanced","MHT-CET","Other Entrance"],
+      classes: ["Class 11","Class 12","Repeater/Dropper"]
+    },
+    trading: {
+      label: "Trading", subjectLabel: "Course", boardLabel: null, classLabel: null,
+      subjects: ["Stock Market Basics","Technical Analysis","Fundamental Analysis","Options Trading","Futures Trading","Crypto Trading","Forex Trading","Portfolio Management"],
+      boards: [], classes: []
+    },
+    other: {
+      label: "Other Courses", subjectLabel: "Course", boardLabel: null, classLabel: null,
+      subjects: ["Spoken English","Personality Development","Computer Basics","Coding for Kids","Music","Dance","Art & Craft","Yoga","Competitive Exams (Other)"],
+      boards: [], classes: []
+    }
   };
+  let currentCategory = sessionStorage.getItem("sht_category") || null;
+
+  // ---------- Dropdown + chip multi-select (subjects / boards / classes) ----------
   const multiSelectState = {};
   function renderChips(prefix){
     const el = document.getElementById(prefix+"-chips");
@@ -325,11 +420,12 @@
       };
     });
   }
-  function setupMultiSelect(prefix, listKey, initial){
+  // options: an array of strings to offer in the dropdown. placeholderWord: singular noun for "+ Add X".
+  function setupMultiSelect(prefix, options, initial, placeholderWord){
     multiSelectState[prefix] = [...(initial||[])];
     const select = document.getElementById(prefix+"-select");
-    select.innerHTML = '<option value="">+ Add ' + listKey.slice(0,-1) + '</option>' +
-      OPTION_LISTS[listKey].map(o=>`<option value="${o}">${o}</option>`).join("");
+    select.innerHTML = '<option value="">+ Add ' + (placeholderWord||"option") + '</option>' +
+      (options||[]).map(o=>`<option value="${o}">${o}</option>`).join("");
     select.onchange = () => {
       const v = select.value;
       if(v && !multiSelectState[prefix].includes(v)) multiSelectState[prefix].push(v);
@@ -338,9 +434,125 @@
     };
     renderChips(prefix);
   }
-  setupMultiSelect("su-subjects", "subjects");
-  setupMultiSelect("su-boards", "boards");
-  setupMultiSelect("su-classes", "classes");
+
+  // Rebuild a teacher form's subject/board/class pickers for the chosen category.
+  // prefix is "su" (signup) or "ed" (edit dashboard). Clears any previously chosen chips.
+  function applyCategoryToTeacherForm(prefix, categoryKey, initial){
+    const cfg = CATEGORIES[categoryKey] || CATEGORIES.school;
+    initial = initial || {};
+    document.getElementById(prefix+"-lbl-subjects").textContent = cfg.subjectLabel + "s";
+    setupMultiSelect(prefix+"-subjects", cfg.subjects, initial.subjects, cfg.subjectLabel.toLowerCase());
+
+    const boardField = document.getElementById(prefix+"-field-boards");
+    if(cfg.boards && cfg.boards.length){
+      boardField.classList.remove("hidden");
+      document.getElementById(prefix+"-lbl-boards").textContent = cfg.boardLabel + "s";
+      setupMultiSelect(prefix+"-boards", cfg.boards, initial.boards, cfg.boardLabel.toLowerCase());
+    } else {
+      boardField.classList.add("hidden");
+      multiSelectState[prefix+"-boards"] = [];
+    }
+
+    const classField = document.getElementById(prefix+"-field-classes");
+    if(cfg.classes && cfg.classes.length){
+      classField.classList.remove("hidden");
+      document.getElementById(prefix+"-lbl-classes").textContent = cfg.classLabel + "s";
+      setupMultiSelect(prefix+"-classes", cfg.classes, initial.classes, cfg.classLabel.toLowerCase());
+    } else {
+      classField.classList.add("hidden");
+      multiSelectState[prefix+"-classes"] = [];
+    }
+  }
+
+  // Populate the two category <select> dropdowns (signup + edit) and wire their change handlers
+  function populateCategorySelect(selectId, onChange){
+    const sel = document.getElementById(selectId);
+    sel.innerHTML = Object.entries(CATEGORIES).map(([key,cfg]) => `<option value="${key}">${cfg.label}</option>`).join("");
+    sel.onchange = () => onChange(sel.value);
+  }
+  populateCategorySelect("su-category", (key) => applyCategoryToTeacherForm("su", key));
+  populateCategorySelect("ed-category", (key) => applyCategoryToTeacherForm("ed", key));
+  // Initialize signup form with the first category by default
+  applyCategoryToTeacherForm("su", Object.keys(CATEGORIES)[0]);
+
+  // Apply the parent's chosen category to the search filter form
+  function applyCategoryToSearch(categoryKey){
+    currentCategory = categoryKey;
+    sessionStorage.setItem("sht_category", categoryKey);
+    const cfg = CATEGORIES[categoryKey] || CATEGORIES.school;
+
+    document.getElementById("lbl-subject").textContent = cfg.subjectLabel;
+    document.getElementById("f-subject").innerHTML = '<option value="">Any</option>' + cfg.subjects.map(s=>`<option>${s}</option>`).join("");
+
+    const boardField = document.getElementById("field-board");
+    if(cfg.boards && cfg.boards.length){
+      boardField.classList.remove("hidden");
+      document.getElementById("lbl-board").textContent = cfg.boardLabel;
+      document.getElementById("f-board").innerHTML = '<option value="">Any</option>' + cfg.boards.map(b=>`<option>${b}</option>`).join("");
+    } else {
+      boardField.classList.add("hidden");
+      document.getElementById("f-board").value = "";
+    }
+
+    const classField = document.getElementById("field-class");
+    if(cfg.classes && cfg.classes.length){
+      classField.classList.remove("hidden");
+      document.getElementById("lbl-class").textContent = cfg.classLabel;
+      document.getElementById("f-class").innerHTML = '<option value="">Any</option>' + cfg.classes.map(c=>`<option>${c}</option>`).join("");
+    } else {
+      classField.classList.add("hidden");
+      document.getElementById("f-class").value = "";
+    }
+
+    document.getElementById("category-banner").innerHTML =
+      `Showing teachers for: ${cfg.label} <button id="change-category-btn">Change</button>`;
+    document.getElementById("change-category-btn").onclick = () => showOnboarding(true);
+
+    if(typeof applyFilters === "function") applyFilters();
+  }
+
+  // ---------- Onboarding overlay ----------
+  function showOnboarding(skipToStep2){
+    document.getElementById("onboarding").classList.remove("hidden");
+    document.getElementById("ob-step1").classList.toggle("hidden", !!skipToStep2);
+    document.getElementById("ob-step2").classList.toggle("hidden", !skipToStep2);
+  }
+  function hideOnboarding(){ document.getElementById("onboarding").classList.add("hidden"); }
+
+  document.getElementById("ob-categories").innerHTML = Object.entries(CATEGORIES)
+    .map(([key,cfg]) => `<button class="ob-btn" data-category="${key}">${cfg.label}</button>`).join("");
+
+  document.querySelectorAll('#ob-step1 [data-role]').forEach(btn=>{
+    btn.addEventListener("click", () => {
+      if(btn.dataset.role === "teacher"){
+        sessionStorage.setItem("sht_role","teacher");
+        hideOnboarding();
+        location.hash = "teacher";
+      } else {
+        showOnboarding(true);
+      }
+    });
+  });
+  document.getElementById("ob-back-btn").addEventListener("click", () => showOnboarding(false));
+  document.querySelectorAll('#ob-categories [data-category]').forEach(btn=>{
+    btn.addEventListener("click", () => {
+      hideOnboarding();
+      location.hash = "";
+      applyCategoryToSearch(btn.dataset.category);
+    });
+  });
+
+  // Decide on load whether to show onboarding at all
+  (function initOnboarding(){
+    const hash = (location.hash || "").replace("#","");
+    if(hash === "teacher" || hash === "admin"){ hideOnboarding(); return; }
+    if(currentCategory && CATEGORIES[currentCategory]){
+      hideOnboarding();
+      applyCategoryToSearch(currentCategory);
+    } else {
+      showOnboarding(false);
+    }
+  })();
 
   // ---------- ROUTER: only one section visible at a time ----------
   const sections = { parent: "view-parent", teacher: "view-teacher", admin: "view-admin" };
@@ -414,6 +626,7 @@
     const mode = document.getElementById("f-mode").value;
     const pincode = document.getElementById("f-pincode").value.trim();
     renderResults(ALL_TEACHERS.filter(t=>{
+      if(currentCategory && t.category !== currentCategory) return false;
       if(subject && !(t.subjects||[]).includes(subject)) return false;
       if(board && !(t.boards||[]).includes(board)) return false;
       if(cls && !(t.classes||[]).includes(cls)) return false;
@@ -434,7 +647,7 @@
       const q = query(collection(db,"teachers"), where("status","==","approved"), where("active","==",true));
       const snap = await getDocs(q);
       ALL_TEACHERS = snap.docs.map(d=>({id:d.id, ...d.data()}));
-      renderResults(ALL_TEACHERS);
+      applyFilters();
     }catch(e){
       document.getElementById("results").innerHTML = '<div class="empty">Could not load teachers — check your Firebase config.</div>';
     }
@@ -475,6 +688,7 @@
       const cred = await createUserWithEmailAndPassword(teacherAuth, usernameToEmail(username), password);
       await setDoc(doc(db,"teachers",cred.user.uid), {
         name, username,
+        category: document.getElementById("su-category").value,
         phone: document.getElementById("su-phone").value.trim(),
         whatsapp: document.getElementById("su-whatsapp").value.trim(),
         subjects: multiSelectState["su-subjects"],
@@ -518,9 +732,9 @@
     document.getElementById("active-toggle").checked = !!t.active;
     document.getElementById("ed-name").value = t.name||"";
     document.getElementById("ed-whatsapp").value = t.whatsapp||"";
-    setupMultiSelect("ed-subjects", "subjects", t.subjects||[]);
-    setupMultiSelect("ed-boards", "boards", t.boards||[]);
-    setupMultiSelect("ed-classes", "classes", t.classes||[]);
+    const teacherCategory = t.category || Object.keys(CATEGORIES)[0];
+    document.getElementById("ed-category").value = teacherCategory;
+    applyCategoryToTeacherForm("ed", teacherCategory, { subjects: t.subjects||[], boards: t.boards||[], classes: t.classes||[] });
     document.getElementById("ed-mode").value = t.mode||"Online";
     document.getElementById("ed-pincode").value = t.pincode||"";
     document.getElementById("ed-exp").value = t.experience||"";
@@ -532,6 +746,7 @@
     document.getElementById("save-btn").onclick = async () => {
       await updateDoc(doc(db,"teachers",user.uid), {
         name: document.getElementById("ed-name").value.trim(),
+        category: document.getElementById("ed-category").value,
         whatsapp: document.getElementById("ed-whatsapp").value.trim(),
         subjects: multiSelectState["ed-subjects"],
         boards: multiSelectState["ed-boards"],
